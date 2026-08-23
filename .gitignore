@@ -1,0 +1,26 @@
+# Java / Spring Boot
+backend/target/
+*.class
+*.log
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# IDE
+.idea/
+.vscode/
+.codex-work/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and local data
+.env
+*.xls
+*.xlsx
+*.csv
+!*.example
