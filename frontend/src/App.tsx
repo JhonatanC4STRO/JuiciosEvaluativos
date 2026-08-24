@@ -8,10 +8,9 @@ import ResultadosAprendizaje from './pages/ResultadosAprendizaje'
 import FasesActividades from './pages/FasesActividades'
 import DashboardFases from './pages/DashboardFases'
 import AprendizDetalle from './pages/AprendizDetalle'
-import { apiGet, AuthUser, currentUser, logout } from './services/api'
+import { apiGet } from './services/api'
 import { AsyncNotice } from './components/AsyncNotice'
 import DashboardDetailedCharts from './components/DashboardDetailedCharts'
-import Login from './pages/Login'
 
 const AnaliticaAvanzada = lazy(() => import('./pages/AnaliticaAvanzada'))
 
@@ -26,8 +25,6 @@ const competencies: Array<{ name: string; value: number }> = []
 const learners: Array<{ initials: string; name: string; document: string; approved: number; pending: number; progress: number }> = []
 
 function App() {
-  const [user, setUser] = useState<AuthUser | null>(null)
-  const [authLoading, setAuthLoading] = useState(true)
   const [page, setPage] = useState(window.location.hash.replace('#', '') || 'dashboard')
   const [dashboardIndicators, setDashboardIndicators] = useState(indicators.map((item) => ({ ...item, value: '0' })))
   const [dashboardLoading, setDashboardLoading] = useState(true)
@@ -39,23 +36,10 @@ function App() {
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  useEffect(() => {
-    currentUser().then(setUser).catch(() => setUser(null)).finally(() => setAuthLoading(false))
-  }, [])
-
-  useEffect(() => { if (page !== 'dashboard' || !user) return; apiGet<any>('/dashboard/resumen').then((data) => setDashboardIndicators([
+  useEffect(() => { if (page !== 'dashboard') return; apiGet<any>('/dashboard/resumen').then((data) => setDashboardIndicators([
     { ...indicators[0], value: String(data.aprendices) }, { ...indicators[1], value: String(data.juicios) },
     { ...indicators[2], value: String(data.aprobados) }, { ...indicators[3], value: String(data.pendientes) },
-  ])).catch((reason) => setDashboardError(reason instanceof Error ? reason.message : 'No fue posible cargar el dashboard.')).finally(() => setDashboardLoading(false)) }, [page, user])
-
-  async function signOut() {
-    try { await logout() } finally { setUser(null) }
-  }
-
-  if (authLoading) return <main className="login-page"><p className="auth-loading">Validando sesión…</p></main>
-  if (!user) return <Login onAuthenticated={setUser} />
-
-  const initials = user.nombre.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+  ])).catch((reason) => setDashboardError(reason instanceof Error ? reason.message : 'No fue posible cargar el dashboard.')).finally(() => setDashboardLoading(false)) }, [page])
 
   return (
     <div className="dashboard-layout">
@@ -92,9 +76,8 @@ function App() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="user-avatar">{initials}</div>
-          <div className="user-info"><strong>{user.nombre}</strong><span>{user.rol}</span></div>
-          <button className="logout-button" onClick={signOut} title="Cerrar sesión" aria-label="Cerrar sesión">↪</button>
+          <div className="user-avatar">A</div>
+          <div className="user-info"><strong>Administrador</strong><span>ADMIN</span></div>
         </div>
       </aside>
 
@@ -102,7 +85,7 @@ function App() {
         {page.startsWith('aprendiz/') ? <AprendizDetalle id={Number(page.split('/')[1]) || 1} /> : page === 'aprendices' ? <Aprendices /> : page === 'juicios' ? <JuiciosEvaluativos /> : page === 'importaciones' ? <Importaciones /> : page === 'programas' ? <ProgramasFichas /> : page === 'competencias' ? <Competencias /> : page.startsWith('resultados') ? <ResultadosAprendizaje competenceCode={page.split('/')[1]} /> : page === 'fases' ? <FasesActividades /> : page === 'dashboard-fases' ? <DashboardFases /> : page === 'analitica' ? <Suspense fallback={<div className="content-wrapper"><p>Cargando analítica…</p></div>}><AnaliticaAvanzada /></Suspense> : <div className="content-wrapper dashboard-content-wrapper">
           <AsyncNotice loading={dashboardLoading} error={dashboardError} />
           <section className="page-heading">
-            <div><p className="eyebrow">Resumen general</p><h1>👋 Hola, {user.nombre.split(' ')[0]}</h1><p className="subtitle">Aquí tienes el panorama académico de tus aprendices.</p></div>
+            <div><p className="eyebrow">Resumen general</p><h1>👋 Hola, Administrador</h1><p className="subtitle">Aquí tienes el panorama académico de tus aprendices.</p></div>
             <div className="heading-actions"><button className="outline-button">Últimos 30 días⌄</button><button className="primary-button">＋ Importar reporte</button></div>
           </section>
 
