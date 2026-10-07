@@ -1,9 +1,11 @@
 package com.juicios.evaluativos.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "fases")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Fase {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
